@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Milk Pro | Professional</title>
+    <style>
+        :root {
+            --primary: #2d5a27;
+            --accent: #f4a261;
+            --glass: rgba(255, 255, 255, 0.9);
+            --text: #1b3022;
+            --shadow: 0 8px 32px rgba(0,0,0,0.1);
+            --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text);
+            background: linear-gradient(rgba(255,255,255,0.7), rgba(255,255,255,0.7)), 
+                        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            min-height: 100vh;
+            padding-bottom: 110px; /* Restored standard clean padding since we are not stacking elements */
+            overflow-x: hidden;
+        }
+
+        header {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 { margin: 0; font-size: 1.5rem; color: var(--primary); letter-spacing: 1px; }
+
+        .container { 
+            padding: 15px; 
+            max-width: 500px; 
+            margin: 0 auto; 
+            position: relative;
+        }
+
+        /* HARDWARE ACCELERATED SCREEN TRANSITIONS */
+        .screen { 
+            display: none; 
+            opacity: 0;
+            transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .screen.active { 
+            display: block; 
+        }
+
+        .screen.visible {
+            opacity: 1;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.4);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        h2 { font-size: 0.9rem; margin-top: 0; color: #444; border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 15px; text-transform: uppercase; }
+
+        label { display: block; font-size: 0.75rem; font-weight: 700; margin-top: 15px; color: #555; }
+        
+        input, select, .btn-action {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.1);
+            font-size: 1rem;
+            box-sizing: border-box;
+            background: white;
+            transition: var(--transition);
+        }
+
+        .btn-action { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            font-weight: 700; 
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(45, 90, 39, 0.3);
+        }
+        .btn-action:active { transform: scale(0.96); }
+
+        /* Add Member Section */
+        .add-box { display: flex; gap: 8px; margin-bottom: 20px; }
+        .add-box input { margin-top: 0; flex: 1; }
+        .add-box button { width: auto; padding: 0 20px; margin-top: 0; }
+
+        /* Draggable Members */
+        .member-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+            cursor: grab;
+            user-select: none;
+            transition: var(--transition);
+        }
+        .member-item.dragging { opacity: 0.4; background: #eef; border: 1px dashed var(--primary); transform: scale(0.98); }
+
+        /* Absentee Dropdown */
+        .abs-header { padding: 14px; background: #f8fcf8; cursor: pointer; display: flex; justify-content: space-between; font-weight: 600; border: 1px solid #ddd; border-radius: 12px; margin-top: 8px; transition: var(--transition); }
+        .abs-list { max-height: 0; overflow-y: auto; transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1); padding: 0 14px; background: white; border-radius: 0 0 12px 12px; }
+        .abs-list.open { max-height: 250px; padding: 10px 14px; border: 1px solid #ddd; border-top: none; }
+        .check-row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .check-row input { width: 20px; height: 20px; margin-right: 12px; }
+
+        /* Bottom Nav Menu */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 20px 0;
+            border-top: 1px solid rgba(0,0,0,0.08);
+            z-index: 1000;
+        }
+
+        .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; color: #888; font-size: 0.75rem; flex: 1; transition: var(--transition); }
+        .nav-btn.active { color: var(--primary); font-weight: bold; transform: scale(1.05); }
+        .nav-btn i { font-size: 1.4rem; font-style: normal; margin-bottom: 4px; transition: transform 0.2s; }
+        .nav-btn:active i { transform: scale(0.85); }
+    </style>
+</head>
+<body>
+
+<header><h1>MILK PRO 🌿</h1></header>
+
+<div class="container">
+    
+    <!-- HOME SCREEN -->
+    <div id="home" class="screen active visible">
+        <div class="card" style="text-align: center; padding: 40px 20px;">
+            <p style="font-style: italic; color: var(--primary); font-size: 1.1rem; line-height: 1.6;">
+                "Nurturing a healthier tomorrow with every bottle of fresh milk."
+            </p>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                <p style="color: #666;">Active Members: <b id="statCount">0</b></p>
+                <button class="btn-action" style="margin-top:20px" onclick="nav('distribute')">Start Distribution</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEMBERS SCREEN -->
+    <div id="members" class="screen">
+        <div class="card">
+            <h2>Add New Member</h2>
+            <div class="add-box">
+                <input type="text" id="newMemberName" placeholder="Name or House #">
+                <button class="btn-action" onclick="addMember()">ADD</button>
+            </div>
+            
+            <h2>Master Sequence</h2>
+            <p style="font-size: 0.7rem; color: #888; margin-bottom: 10px;">Drag ☰ to reorder members manually.</p>
+            <div id="memberList"></div>
+            
+            <button class="btn-action" style="background:#666; margin-top:20px;" onclick="forceSync()">Restore Original Master</button>
+        </div>
+    </div>
+
+    <!-- DISTRIBUTE SCREEN -->
+    <div id="distribute" class="screen">
+        <div class="card">
+            <h2>Distribution Details</h2>
+            <label>Date</label>
+            <input type="date" id="distDate">
+            
+            <label>Total Milk Packs</label>
+            <input type="number" id="numUnits" placeholder="Enter quantity">
+            
+            <label>Select Absentees</label>
+            <div class="abs-header" onclick="toggleAbs()">
+                <span id="absCountLabel">0 Absentees</span>
+                <span>▼</span>
+            </div>
+            <div id="absenteeList" class="abs-list"></div>
+
+            <label>Starting With</label>
+            <select id="startSelect"></select>
+
+            <!-- PLACED IN-LINE AT THE BOTTOM OF THE INPUT CARD FORM CONTENT -->
+            <button class="btn-action" style="margin-top: 25px;" onclick="calculate()">🚀 DISTRIBUTE & SAVE</button>
+        </div>
+
+        <div id="resultCard" class="card" style="display:none; opacity:0; transform: scale(0.95); transition: var(--transition);">
+            <h2>Calculated Report</h2>
+            <div id="distResult" style="white-space: pre-wrap; font-family: monospace; font-size: 0.9rem; background: #f9f9f9; padding: 15px; border-radius: 10px; border: 1px solid #eee;"></div>
+            <button class="btn-action" style="background:#25D366; margin-top:15px;" onclick="shareWA()">WhatsApp Report</button>
+        </div>
+    </div>
+
+    <!-- REPORTS SCREEN -->
+    <div id="reports" class="screen">
+        <!-- MONTHLY BILLING CARD -->
+        <div class="card">
+            <h2>Monthly Billing</h2>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <div style="flex: 2;"><input type="month" id="monthFilter" onchange="refreshUI()"></div>
+                <div style="flex: 1;"><input type="number" id="rate" value="22" oninput="refreshUI()"></div>
+                <div style="flex: 1; margin-top: 8px;">
+                    <button class="btn-action" style="background: #25D366; padding: 14px 10px;" onclick="shareMonthlyBilling()">SHARE</button>
+                </div>
+            </div>
+            <div id="billingSummary" style="margin-top:15px;"></div>
+        </div>
+
+        <!-- BACKUP & RESTORE CARD -->
+        <div class="card">
+            <h2>Backup & Restore</h2>
+            <p style="font-size: 0.75rem; color: #666; margin-bottom: 12px;">Export data to an external file, or paste manual copy text directly below if your phone picker blocks files.</p>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                <button class="btn-action" style="flex: 1; background: #4a90e2;" onclick="exportData()">📤 Export File</button>
+                <button class="btn-action" style="flex: 1; background: #ee9b00;" onclick="document.getElementById('importFile').click()">📥 Import File</button>
+            </div>
+            <input type="file" id="importFile" accept=".json,application/json,text/plain" style="display: none;" onchange="importData(event)">
+
+            <button class="btn-action" style="background:#666; font-size:0.8rem; padding:10px;" onclick="document.getElementById('textDataBox').style.display = document.getElementById('textDataBox').style.display === 'none' ? 'block' : 'none'">
+                Toggle Manual Text String Interface
+            </button>
+            
+            <div id="textDataBox" style="display:none; margin-top:15px;">
+                <textarea id="rawJsonText" placeholder="Paste manual backup text sequence strings directly here..." style="width:100%; height:110px; padding:10px; border-radius:8px; border:1px solid #ccc; box-sizing:border-box; font-family:monospace; font-size:0.8rem; resize:vertical;"></textarea>
+                <div style="display:flex; gap:10px; margin-top:8px;">
+                    <button class="btn-action" style="background:#444; font-size:0.8rem; padding:10px;" onclick="generateRawText()">Generate Text</button>
+                    <button class="btn-action" style="background:#25D366; font-size:0.8rem; padding:10px;" onclick="importRawText()">Load Text</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY LOGS CARD -->
+        <div class="card">
+            <h2>History Logs</h2>
+            <div id="historyLog"></div>
+        </div>
+    </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+    <button class="nav-btn active" onclick="nav('home')"><i>🏡</i>Home</button>
+    <button class="nav-btn" onclick="nav('members')"><i>👥</i>Members</button>
+    <button class="nav-btn" onclick="nav('distribute')"><i>🛒</i>Distribute</button>
+    <button class="nav-btn" onclick="nav('reports')"><i>📊</i>Reports</button>
+</nav>
+
+<script>
+    const masterSequence = ['SETHI','87450','20564','20834','20835','20836','20003','21122','21173','21263','21457','21546','22429','22430','22432','22518','21079','21098','21381','23606','23623','23624','23480','23761','21083'];
+    let members = JSON.parse(localStorage.getItem('mp_m_v3')) || [...masterSequence];
+    let logs = JSON.parse(localStorage.getItem('mp_l_v3')) || [];
+
+    window.onload = () => {
+        document.getElementById('distDate').valueAsDate = new Date();
+        document.getElementById('monthFilter').value = new Date().toISOString().slice(0, 7);
+        initDragAndDrop();
+        refreshUI();
+    };
+
+    function nav(id) {
+        const currentActive = document.querySelector('.screen.active');
+        const nextTarget = document.getElementById(id);
+        
+        if (currentActive === nextTarget) return;
+
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.innerText.toLowerCase().includes(id)));
+
+        if (currentActive) {
+            currentActive.classList.remove('visible');
+            setTimeout(() => {
+                currentActive.classList.remove('active');
+                nextTarget.classList.add('active');
+                nextTarget.offsetHeight; 
+                nextTarget.classList.add('visible');
+            }, 180);
+        } else {
+            nextTarget.classList.add('active');
+            nextTarget.offsetHeight;
+            nextTarget.classList.add('visible');
+        }
+        
+        refreshUI();
+    }
+
+    function toggleAbs() { document.getElementById('absenteeList').classList.toggle('open'); }
+
+    function refreshUI() {
+        document.getElementById('statCount').innerText = members.length;
+        
+        // Members List (Draggable)
+        const mList = document.getElementById('memberList');
+        mList.innerHTML = members.map((m, i) => `
+            <div class="member-item" draggable="true" data-name="${m}">
+                <span>☰ &nbsp; <b>${m}</b></span>
+                <button onclick="removeMember(${i})" style="color:red; background:none; border:none; font-weight:bold; cursor:pointer; padding:5px;">✕</button>
+            </div>
+        `).join('');
+
+        // Absentee Checklist
+        const absList = document.getElementById('absenteeList');
+        absList.innerHTML = members.map(m => `
+            <div class="check-row">
+                <input type="checkbox" class="abs-cb" value="${m}" onchange="updateAbs()">
+                <span>${m}</span>
+            </div>
+        `).join('');
+
+        // Billing
+        const month = document.getElementById('monthFilter').value;
+        const rate = parseFloat(document.getElementById('rate').value) || 22;
+        const filtered = logs.filter(l => l.date.startsWith(month));
+        const totals = {};
+        members.forEach(m => totals[m] = 0);
+        filtered.forEach(l => l.alloc.forEach(a => { if(totals.hasOwnProperty(a.name)) totals[a.name] += a.qty; }));
+        
+        document.getElementById('billingSummary').innerHTML = Object.entries(totals).sort().map(([n, q]) => `
+            <div class="member-item" style="cursor:default; padding:10px 15px">
+                <b>${n}</b>
+                <span>${q} Pkts | ₹${(q*rate).toFixed(0)}</span>
+            </div>
+        `).join('');
+
+        // Logs Layout
+        document.getElementById('historyLog').innerHTML = filtered.sort((a,b) => b.date.localeCompare(a.date)).map(l => `
+            <div style="background:rgba(255,255,255,0.5); border-radius:10px; padding:12px; margin-bottom:10px; font-size:0.8rem; transform: translate3d(0,0,0); transition: var(--transition);">
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px; align-items:center; border-bottom:1px dashed rgba(0,0,0,0.08); padding-bottom:6px;">
+                    <b>${l.date}</b>
+                    <div style="display:flex; gap:12px;">
+                        <button onclick="shareLog('${l.date}')" style="color:#25D366; border:none; background:none; font-size:0.75rem; font-weight:bold; cursor:pointer; padding:2px 0;">SHARE</button>
+                        <button onclick="editLog('${l.date}')" style="color:#ee9b00; border:none; background:none; font-size:0.75rem; font-weight:bold; cursor:pointer; padding:2px 0;">EDIT</button>
+                        <button onclick="deleteLog('${l.date}')" style="color:red; border:none; background:none; font-size:0.75rem; font-weight:bold; cursor:pointer; padding:2px 0;">DELETE</button>
+                    </div>
+                </div>
+                <span style="color:#666; line-height:1.4; display:block;">${l.alloc.filter(a => a.qty > 0).map(a => `${a.name}(${a.qty})`).join(', ')}</span>
+            </div>
+        `).join('') || "<p style='font-size:0.8rem; color:#888;'>No logs for this month.</p>";
+
+        updateAbs();
+    }
+
+    function addMember() {
+        const name = document.getElementById('newMemberName').value.trim().toUpperCase();
+        if(!name) return;
+        if(members.includes(name)) return alert("Member already exists!");
+        members.push(name);
+        document.getElementById('newMemberName').value = '';
+        saveData(false);
+        refreshUI();
+    }
+
+    function initDragAndDrop() {
+        const container = document.getElementById('memberList');
+        container.addEventListener('dragstart', e => e.target.classList.add('dragging'));
+        container.addEventListener('dragend', e => {
+            e.target.classList.remove('dragging');
+            const rows = [...document.querySelectorAll('#memberList .member-item')];
+            members = rows.map(r => r.dataset.name);
+            saveData(false);
+            refreshUI();
+        });
+        container.addEventListener('dragover', e => {
+            e.preventDefault();
+            const draggingItem = document.querySelector('.dragging');
+            const siblings = [...container.querySelectorAll('.member-item:not(.dragging)')];
+            const nextSibling = siblings.find(sib => e.clientY <= sib.offsetTop + sib.offsetHeight / 2);
+            container.insertBefore(draggingItem, nextSibling);
+        });
+    }
+
+    function updateAbs() {
+        const abs = Array.from(document.querySelectorAll('.abs-cb:checked')).map(cb => cb.value);
+        document.getElementById('absCountLabel').innerText = `${abs.length} Selected`;
+        const present = members.filter(m => !abs.includes(m));
+        const sel = document.getElementById('startSelect');
+        const prev = sel.value;
+        sel.innerHTML = present.map(m => `<option value="${m}">${m}</option>`).join('');
+        if(present.includes(prev)) sel.value = prev;
+    }
+
+    function calculate() {
+        const qty = parseInt(document.getElementById('numUnits').value);
+        const date = document.getElementById('distDate').value;
+        const start = document.getElementById('startSelect').value;
+        const abs = Array.from(document.querySelectorAll('.abs-cb:checked')).map(cb => cb.value);
+        const present = members.filter(m => !abs.includes(m));
+
+        if(!qty || !start) return alert("Packs and Start person are required!");
+
+        const base = Math.floor(qty / present.length);
+        let rem = qty % present.length;
+        const idx = present.indexOf(start);
+        const queue = [...present.slice(idx), ...present.slice(0, idx)];
+
+        let reportTxt = `*MILK REPORT: ${date}*\n*TOTAL: ${qty}*\n------------------\n`;
+        const entry = { date, total: qty, alloc: [] };
+
+        queue.forEach((name, i) => {
+            const val = base + (i < rem ? 1 : 0);
+            entry.alloc.push({ name, qty: val });
+            if (val > 0) reportTxt += `*${name}: ${val}*\n`;
+        });
+
+        const resCard = document.getElementById('resultCard');
+        document.getElementById('distResult').innerText = reportTxt;
+        
+        resCard.style.display = 'block';
+        setTimeout(() => {
+            resCard.style.opacity = '1';
+            resCard.style.transform = 'scale(1)';
+        }, 30);
+
+        logs = logs.filter(l => l.date !== date);
+        logs.push(entry);
+        saveData(false);
+    }
+
+    function shareMonthlyBilling() {
+        const month = document.getElementById('monthFilter').value;
+        const rate = parseFloat(document.getElementById('rate').value) || 22;
+        if (!month) return alert("Please specify a target calculation month cycle!");
+
+        const filtered = logs.filter(l => l.date.startsWith(month));
+        if (filtered.length === 0) return alert("No operational records captured for this month summary configuration!");
+
+        const totals = {};
+        members.forEach(m => totals[m] = 0);
+        filtered.forEach(l => l.alloc.forEach(a => { if(totals.hasOwnProperty(a.name)) totals[a.name] += a.qty; }));
+
+        let billTxt = `*MILK BILLING REPORT: ${month}*\n*Rate: ₹${rate}/Pkt*\n---------------------------\n`;
+        let grandTotalPkts = 0;
+        let grandTotalCash = 0;
+
+        Object.entries(totals).sort().forEach(([name, qty]) => {
+            if (qty > 0) {
+                const cost = qty * rate;
+                billTxt += `*${name}:* ${qty} Pkts | *₹${cost.toFixed(0)}*\n`;
+                grandTotalPkts += qty;
+                grandTotalCash += cost;
+            }
+        });
+
+        billTxt += `---------------------------\n`;
+        billTxt += `*GRAND TOTAL:* ${grandTotalPkts} Pkts | *₹${grandTotalCash.toFixed(0)}*`;
+
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(billTxt)}`);
+    }
+
+    function shareLog(date) {
+        const l = logs.find(log => log.date === date);
+        if (!l) return alert("Log entry not found!");
+        
+        let reportTxt = `*MILK REPORT: ${l.date}*\n*TOTAL: ${l.total}*\n------------------\n`;
+        l.alloc.forEach(a => {
+            if (a.qty > 0) reportTxt += `*${a.name}: ${a.qty}*\n`;
+        });
+        
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(reportTxt)}`);
+    }
+
+    function editLog(date) {
+        const log = logs.find(l => l.date === date);
+        if (!log) return alert("Log entry not found!");
+
+        nav('distribute');
+
+        document.getElementById('distDate').value = log.date;
+        document.getElementById('numUnits').value = log.total;
+
+        const presentNames = log.alloc.map(a => a.name);
+        const checkboxes = document.querySelectorAll('.abs-cb');
+        
+        checkboxes.forEach(cb => {
+            cb.checked = !presentNames.includes(cb.value);
+        });
+
+        updateAbs();
+
+        if (log.alloc.length > 0) {
+            document.getElementById('startSelect').value = log.alloc[0].name;
+        }
+        
+        const resCard = document.getElementById('resultCard');
+        resCard.style.opacity = '0';
+        resCard.style.transform = 'scale(0.95)';
+        setTimeout(() => { resCard.style.display = 'none'; }, 300);
+    }
+
+    function deleteLog(date) {
+        if(confirm("Delete this log?")) {
+            logs = logs.filter(l => l.date !== date);
+            saveData(false);
+            refreshUI();
+        }
+    }
+
+    function removeMember(i) {
+        if(confirm("Delete member?")) { members.splice(i, 1); saveData(false); refreshUI(); }
+    }
+
+    function forceSync() {
+        if(confirm("Restore original 25-member list? This will overwrite current members.")) {
+            members = [...masterSequence];
+            saveData(false);
+            refreshUI();
+        }
+    }
+
+    function saveData(v = true) {
+        localStorage.setItem('mp_m_v3', JSON.stringify(members));
+        localStorage.setItem('mp_l_v3', JSON.stringify(logs));
+        if(v) alert("Saved!");
+    }
+
+    function shareWA() {
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(document.getElementById('distResult').innerText)}`);
+    }
+
+    function exportData() {
+        if(members.length === 0 && logs.length === 0) return alert("No data available to export!");
+        
+        const dataObj = { members, logs, exportDate: new Date().toISOString() };
+        const jsonString = JSON.stringify(dataObj, null, 2);
+        const blob = new Blob([jsonString], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.href = url;
+        downloadAnchor.download = `milk_pro_backup_${new Date().toISOString().slice(0,10)}.json`;
+        
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        
+        document.body.removeChild(downloadAnchor);
+        URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const importedData = JSON.parse(e.target.result);
+                processImportedJson(importedData);
+            } catch (err) {
+                alert("File Read Failure: " + err.message + "\n\nTry using the 'Manual Text String Interface' fallback below.");
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    function generateRawText() {
+        const dataObj = { members, logs, exportDate: new Date().toISOString() };
+        document.getElementById('rawJsonText').value = JSON.stringify(dataObj);
+        document.getElementById('rawJsonText').select();
+        alert("Active dataset parsed into raw text successfully below! Select all and copy it.");
+    }
+
+    function importRawText() {
+        const rawVal = document.getElementById('rawJsonText').value.trim();
+        if(!rawVal) return alert("Please supply text sequences first!");
+        try {
+            const parsed = JSON.parse(rawVal);
+            processImportedJson(parsed);
+            document.getElementById('rawJsonText').value = '';
+        } catch(e) {
+            alert("JSON Syntax Parser Failure: " + e.message);
+        }
+    }
+
+    function processImportedJson(data) {
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+            if (data.members || data.logs) {
+                if (confirm(`Full configuration verified. Would you like to overwrite current layout states completely?`)) {
+                    if (Array.isArray(data.members)) members = data.members;
+                    if (Array.isArray(data.logs)) logs = data.logs;
+                    saveData(false);
+                    refreshUI();
+                    return alert("Database structural array loaded successfully!");
+                }
+                return;
+            }
+        }
+        
+        if (Array.isArray(data)) {
+            if (data.length === 0) return alert("Supplied array matrix contains no structural values.");
+
+            if (data[0].date && data[0].alloc) {
+                if (confirm("Historical array detected. Click OK to overwrite entirely, or CANCEL to safely merge records without losing current history entries.")) {
+                    logs = data;
+                } else {
+                    const logMap = new Map(logs.map(l => [l.date, l]));
+                    data.forEach(l => logMap.set(l.date, l));
+                    logs = Array.from(logMap.values());
+                }
+                saveData(false);
+                refreshUI();
+                return alert("History records resolved and loaded successfully!");
+            } 
+            
+            if (typeof data[0] === 'string' || typeof data[0] === 'number') {
+                if (confirm("Registry sequence index detected. Overwrite current member assignments?")) {
+                    members = data.map(m => String(m));
+                    saveData(false);
+                    refreshUI();
+                    return alert("System profile registry restored!");
+                }
+                return;
+            }
+        }
+        alert("Incompatible architecture array configuration detected. Check string structure properties.");
+    }
+</script>
+</body>
+</html>
